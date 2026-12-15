@@ -36,7 +36,8 @@ function Footer() {
 
                 {/* Footer note */}
                 <div className="footer-note">
-                    <p>Care that includes everyone.</p>
+                    <span class="footer-icon"><i class="fa-solid fa-shield-heart"></i></span><strong>Care that includes everyone.</strong>
+                    <p>Designed with the needs of communities across Kenya in mind.</p>
                 </div>
 
             </div>

@@ -1,8 +1,15 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import AuthLayout from '../components/AuthLayout';
 
 function Login() {
     const [showPassword, setShowPassword] = useState(false);
+    const navigate = useNavigate();
+
+    const handleLogin = (event) => {
+        event.preventDefault();
+        navigate('/patient/dashboard');
+    };
 
     return (
         <AuthLayout
@@ -45,6 +52,7 @@ function Login() {
                     {' '}Your information is kept private and secure.
                 </p>
             }
+            onSubmit={handleLogin}
         >
             <div className="field-group">
                 <label htmlFor="login-email">Email address</label>
@@ -80,9 +88,15 @@ function Login() {
                         className="password-toggle"
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        aria-label={
+                            showPassword ? 'Hide password' : 'Show password'
+                        }
                     >
-                        <i className={`fa-regular ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`}></i>
+                        <i
+                            className={`fa-regular ${
+                                showPassword ? 'fa-eye-slash' : 'fa-eye'
+                            }`}
+                        ></i>
                     </button>
                 </div>
             </div>

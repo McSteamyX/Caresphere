@@ -6,12 +6,6 @@ function RoleSelection() {
     const handleContinue = () => {
         if (selectedRole === 'Patient') {
             window.location.href = '/register';
-        } else if (selectedRole === 'Doctor') {
-            window.location.href = '/doctor/login';
-        } else if (selectedRole === 'Receptionist') {
-            window.location.href = '/receptionist/login';
-        } else if (selectedRole === 'Administrator') {
-            window.location.href = '/admin/login';
         }
     };
 
@@ -45,6 +39,8 @@ function RoleSelection() {
                     </h2>
 
                     <div className="role-grid">
+
+                        {/* PATIENT */}
                         <button
                             className={`role-card ${selectedRole === 'Patient' ? 'selected' : ''}`}
                             type="button"
@@ -66,11 +62,12 @@ function RoleSelection() {
                             <i className="fa-solid fa-check role-check" aria-hidden="true"></i>
                         </button>
 
+                        {/* DOCTOR */}
                         <button
-                            className={`role-card ${selectedRole === 'Doctor' ? 'selected' : ''}`}
+                            className="role-card coming-soon"
                             type="button"
-                            onClick={() => setSelectedRole('Doctor')}
-                            aria-pressed={selectedRole === 'Doctor'}
+                            disabled
+                            aria-disabled="true"
                         >
                             <span className="role-icon mint">
                                 <i className="fa-solid fa-stethoscope" aria-hidden="true"></i>
@@ -83,14 +80,17 @@ function RoleSelection() {
                                 </span>
                             </span>
 
-                            <i className="fa-solid fa-check role-check" aria-hidden="true"></i>
+                            <span className="coming-soon-label">
+                                Coming Soon
+                            </span>
                         </button>
 
+                        {/* RECEPTIONIST */}
                         <button
-                            className={`role-card ${selectedRole === 'Receptionist' ? 'selected' : ''}`}
+                            className="role-card coming-soon"
                             type="button"
-                            onClick={() => setSelectedRole('Receptionist')}
-                            aria-pressed={selectedRole === 'Receptionist'}
+                            disabled
+                            aria-disabled="true"
                         >
                             <span className="role-icon peach">
                                 <i className="fa-solid fa-clipboard-list" aria-hidden="true"></i>
@@ -104,14 +104,17 @@ function RoleSelection() {
                                 </span>
                             </span>
 
-                            <i className="fa-solid fa-check role-check" aria-hidden="true"></i>
+                            <span className="coming-soon-label">
+                                Coming Soon
+                            </span>
                         </button>
 
+                        {/* ADMINISTRATOR */}
                         <button
-                            className={`role-card ${selectedRole === 'Administrator' ? 'selected' : ''}`}
+                            className="role-card coming-soon"
                             type="button"
-                            onClick={() => setSelectedRole('Administrator')}
-                            aria-pressed={selectedRole === 'Administrator'}
+                            disabled
+                            aria-disabled="true"
                         >
                             <span className="role-icon lavender">
                                 <i className="fa-solid fa-shield-halved" aria-hidden="true"></i>
@@ -125,8 +128,11 @@ function RoleSelection() {
                                 </span>
                             </span>
 
-                            <i className="fa-solid fa-check role-check" aria-hidden="true"></i>
+                            <span className="coming-soon-label">
+                                Coming Soon
+                            </span>
                         </button>
+
                     </div>
 
                     <div className="role-actions">
@@ -134,14 +140,16 @@ function RoleSelection() {
                             className="button role-continue"
                             type="button"
                             onClick={handleContinue}
-                            disabled={!selectedRole}
+                            disabled={selectedRole !== 'Patient'}
                         >
                             Continue
                             <i className="fa-solid fa-arrow-right"></i>
                         </button>
 
                         <p className="role-feedback" role="status" aria-live="polite">
-                            {!selectedRole ? 'Please select a role to continue.' : `${selectedRole} selected.`}
+                            {!selectedRole
+                                ? 'Please select a role to continue.'
+                                : 'Patient selected.'}
                         </p>
                     </div>
 

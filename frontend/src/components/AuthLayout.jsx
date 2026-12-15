@@ -3,7 +3,8 @@ function AuthLayout({
     heading,
     children,
     authSwitch,
-    authNote
+    authNote,
+    onSubmit = (event) => event.preventDefault(),
 }) {
     return (
         <>
@@ -46,6 +47,14 @@ function AuthLayout({
                                 {brandCopy}
                             </div>
 
+                            <div
+                                className="auth-brand-visual"
+                                aria-hidden="true"
+                            >
+                                <i className="fa-solid fa-heart-pulse"></i>
+                                <span>Care that makes a difference.</span>
+                            </div>
+
                         </div>
 
                         {/* RIGHT FORM PANEL */}
@@ -56,25 +65,32 @@ function AuthLayout({
                                 Back to Home
                             </a>
 
-                            <div className="auth-heading">
-                                {heading}
+                            <div className="auth-form-content">
+
+                                <div className="auth-heading">
+                                    {heading}
+                                </div>
+
+                                <form
+                                    className="auth-form"
+                                    onSubmit={onSubmit}
+                                >
+                                    {children}
+                                </form>
+
+                                {authSwitch && (
+                                    <div className="auth-switch">
+                                        {authSwitch}
+                                    </div>
+                                )}
+
+                                {authNote && (
+                                    <div className="auth-note">
+                                        {authNote}
+                                    </div>
+                                )}
+
                             </div>
-
-                            <form className="auth-form" onSubmit={(event) => event.preventDefault()}>
-                                {children}
-                            </form>
-
-                            {authSwitch && (
-                                <div className="auth-switch">
-                                    {authSwitch}
-                                </div>
-                            )}
-
-                            {authNote && (
-                                <div className="auth-note">
-                                    {authNote}
-                                </div>
-                            )}
 
                         </div>
 
