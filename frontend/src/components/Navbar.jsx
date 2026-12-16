@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 
 function Navbar() {
     const [menuOpen, setMenuOpen] = useState(false);
@@ -41,17 +41,17 @@ function Navbar() {
                     id="primary-nav"
                     aria-label="Main navigation"
                 >
-                    <Link to="/">Home</Link>
-                    <Link to="/about">About</Link>
-                    <Link to="/services">Services</Link>
-                    <Link to="/find-healthcare">Find Healthcare</Link>
-                    <Link to="/contact">Contact</Link>
+                    <NavLink to="/" end onClick={() => setMenuOpen(false)}>Home</NavLink>
+                    <NavLink to="/about" onClick={() => setMenuOpen(false)}>About</NavLink>
+                    <NavLink to="/services" onClick={() => setMenuOpen(false)}>Services</NavLink>
+                    <NavLink to="/find-healthcare" onClick={() => setMenuOpen(false)}>Find Healthcare</NavLink>
+                    <NavLink to="/contact" onClick={() => setMenuOpen(false)}>Contact</NavLink>
 
-                    <Link to="/login" className="nav-login">
+                    <NavLink to="/login" className="nav-login" onClick={() => setMenuOpen(false)}>
                         Log In
-                    </Link>
+                    </NavLink>
 
-                    <Link to="/role-selection" className="button button-small">
+                    <Link to="/role-selection" className="button button-small" onClick={() => setMenuOpen(false)}>
                         Get Started
                         <i className="fa-solid fa-arrow-right"></i>
                     </Link>

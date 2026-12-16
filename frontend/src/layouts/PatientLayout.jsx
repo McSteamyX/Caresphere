@@ -37,6 +37,7 @@ function PatientLayout() {
                         to="/patient/dashboard"
                         end
                         className="patient-nav-link"
+                        title="Dashboard"
                     >
                         <i className="fa-solid fa-house"></i>
                         <span>Dashboard</span>
@@ -45,6 +46,7 @@ function PatientLayout() {
                     <NavLink
                         to="/patient/appointments"
                         className="patient-nav-link"
+                        title="Appointments"
                     >
                         <i className="fa-solid fa-calendar-check"></i>
                         <span>Appointments</span>
@@ -53,6 +55,7 @@ function PatientLayout() {
                     <NavLink
                         to="/patient/journal"
                         className="patient-nav-link"
+                        title="Health Journal"
                     >
                         <i className="fa-solid fa-book-medical"></i>
                         <span>Health Journal</span>
@@ -61,6 +64,7 @@ function PatientLayout() {
                     <NavLink
                         to="/patient/file"
                         className="patient-nav-link"
+                        title="My Patient File"
                     >
                         <i className="fa-solid fa-folder-open"></i>
                         <span>My Patient File</span>
@@ -69,6 +73,7 @@ function PatientLayout() {
                     <NavLink
                         to="/patient/maternal-care"
                         className="patient-nav-link"
+                        title="Maternal and Child Care"
                     >
                         <i className="fa-solid fa-baby"></i>
                         <span>Maternal & Child Care</span>
@@ -77,6 +82,7 @@ function PatientLayout() {
                     <NavLink
                         to="/patient/find-healthcare"
                         className="patient-nav-link"
+                        title="Find Healthcare"
                     >
                         <i className="fa-solid fa-hospital"></i>
                         <span>Find Healthcare</span>
@@ -89,6 +95,7 @@ function PatientLayout() {
                     <NavLink
                         to="/patient/profile"
                         className="patient-nav-link"
+                        title="My Profile"
                     >
                         <i className="fa-solid fa-user"></i>
                         <span>My Profile</span>
@@ -97,6 +104,7 @@ function PatientLayout() {
                     <NavLink
                         to="/patient/settings"
                         className="patient-nav-link"
+                        title="Settings"
                     >
                         <i className="fa-solid fa-gear"></i>
                         <span>Settings</span>

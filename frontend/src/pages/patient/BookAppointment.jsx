@@ -81,8 +81,13 @@ function BookAppointment() {
             <form className="booking-form" onSubmit={handleSubmit}>
 
                 <div className="booking-form-section">
-                    <h3>Appointment Details</h3>
-                    <p>Tell us about the healthcare service you need.</p>
+                    <div className="booking-section-heading">
+                        <span className="booking-step">01</span>
+                        <div>
+                            <h3>Appointment Details</h3>
+                            <p>Tell us about the healthcare service you need.</p>
+                        </div>
+                    </div>
 
                     <div className="field-group">
                         <label htmlFor="facility">
@@ -140,8 +145,13 @@ function BookAppointment() {
                 </div>
 
                 <div className="booking-form-section">
-                    <h3>Preferred Schedule</h3>
-                    <p>Choose a date and time that works for you.</p>
+                    <div className="booking-section-heading">
+                        <span className="booking-step">02</span>
+                        <div>
+                            <h3>Preferred Schedule</h3>
+                            <p>Choose a date and time that works for you.</p>
+                        </div>
+                    </div>
 
                     <div className="booking-form-row">
                         <div className="field-group">
@@ -178,10 +188,13 @@ function BookAppointment() {
                 </div>
 
                 <div className="booking-form-section">
-                    <h3>Reason for Visit</h3>
-                    <p>
-                        Help the healthcare provider understand your needs.
-                    </p>
+                    <div className="booking-section-heading">
+                        <span className="booking-step">03</span>
+                        <div>
+                            <h3>Reason for Visit</h3>
+                            <p>Help the healthcare provider understand your needs.</p>
+                        </div>
+                    </div>
 
                     <div className="field-group">
                         <label htmlFor="reason">

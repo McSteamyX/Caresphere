@@ -180,7 +180,7 @@ function PatientDashboard() {
             </section>
 
             {error && (
-                <div className="error-message" role="alert">
+                <div className="error-message dashboard-alert" role="alert">
                     Could not load all dashboard information: {error}
                 </div>
             )}
@@ -246,7 +246,10 @@ function PatientDashboard() {
                     </div>
 
                     {loading ? (
-                        <p>Loading appointment...</p>
+                        <div className="loading-state" role="status">
+                            <span className="loading-spinner" aria-hidden="true"></span>
+                            Loading appointment...
+                        </div>
                     ) : nextAppointment ? (
                         <div className="appointment-card">
                             <div className="appointment-date">
@@ -287,6 +290,7 @@ function PatientDashboard() {
                             <p>Your next appointment will appear here.</p>
                             <Link to="/patient/book-appointment" className="button">
                                 Book an Appointment
+                                <i className="fa-solid fa-arrow-right"></i>
                             </Link>
                         </div>
                     )}

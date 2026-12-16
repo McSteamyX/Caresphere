@@ -30,7 +30,7 @@ function Services() {
                             Tools to help you keep your health needs and next
                             steps organized in one place.
                         </p>
-                        <span className="planned-label">PLANNED FEATURE</span>
+                        <span className="planned-label">AVAILABLE</span>
                     </article>
 
                     <article className="service-card">
@@ -42,7 +42,7 @@ function Services() {
                             Keep track of upcoming care and make it easier
                             to stay on top of appointments.
                         </p>
-                        <span className="planned-label">PLANNED FEATURE</span>
+                        <span className="planned-label">AVAILABLE</span>
                     </article>
 
                     <article className="service-card">
@@ -54,7 +54,7 @@ function Services() {
                             Explore helpful resources for pregnancy, early
                             childhood, and family wellbeing.
                         </p>
-                        <span className="planned-label">PLANNED FEATURE</span>
+                        <span className="planned-label">IN PROGRESS</span>
                     </article>
 
                     <article className="service-card">
@@ -66,7 +66,7 @@ function Services() {
                             A starting point for discovering types of
                             healthcare facilities and services.
                         </p>
-                        <span className="planned-label">PLANNED FEATURE</span>
+                        <span className="planned-label">IN PROGRESS</span>
                     </article>
 
                     <article className="service-card">
@@ -78,7 +78,7 @@ function Services() {
                             Ideas for keeping useful health information
                             together to support your care.
                         </p>
-                        <span className="planned-label">PLANNED FEATURE</span>
+                        <span className="planned-label">IN PROGRESS</span>
                     </article>
 
                     <article className="service-card">
@@ -90,7 +90,7 @@ function Services() {
                             Accessible information to help you ask questions
                             and make informed choices.
                         </p>
-                        <span className="planned-label">PLANNED FEATURE</span>
+                        <span className="planned-label">COMING SOON</span>
                     </article>
 
                     <article className="service-card">
@@ -102,7 +102,7 @@ function Services() {
                             Future guidance to help people understand where
                             to seek urgent support.
                         </p>
-                        <span className="planned-label">PLANNED FEATURE</span>
+                        <span className="planned-label">COMING SOON</span>
                     </article>
 
                 </div>

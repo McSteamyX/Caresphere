@@ -9,6 +9,7 @@ function FindHealthcare() {
     const [location, setLocation] = useState('');
 
     const [results, setResults] = useState(null);
+    const [selectedCategory, setSelectedCategory] = useState('');
     const [loading, setLoading] = useState(true);
     const [searching, setSearching] = useState(false);
     const [error, setError] = useState('');
@@ -32,7 +33,7 @@ function FindHealthcare() {
                         ? doctorData
                         : doctorData.results || []
                 );
-            } catch (err) {
+            } catch {
                 setError('Healthcare listings could not be loaded. Please try again.');
             } finally {
                 setLoading(false);
@@ -76,8 +77,6 @@ function FindHealthcare() {
 
         const matchingDoctors = doctors.filter((doctor) => {
             const specialization = (doctor.specialization || '').toLowerCase();
-            const phone = (doctor.phone_number || '').toLowerCase();
-
             const matchesType =
                 !type ||
                 specialization.includes(type) ||
@@ -97,6 +96,7 @@ function FindHealthcare() {
     const chooseCategory = (category) => {
         setCareType(category);
         setLocation('');
+        setSelectedCategory(category);
 
         const type = category.toLowerCase();
 
@@ -256,7 +256,7 @@ function FindHealthcare() {
                         {categories.map((category) => (
                             <button
                                 type="button"
-                                className="category-card"
+                                className={`category-card ${selectedCategory === category.type ? 'selected' : ''}`}
                                 key={category.type}
                                 onClick={() => chooseCategory(category.type)}
                                 disabled={loading}
@@ -285,7 +285,12 @@ function FindHealthcare() {
 
                     {!loading && results && (
                         <>
-                            <h3>Healthcare facilities</h3>
+                            <div className="results-heading">
+                                <div>
+                                    <h3>Healthcare facilities</h3>
+                                    <p>{results.facilities.length} {results.facilities.length === 1 ? 'facility' : 'facilities'} found</p>
+                                </div>
+                            </div>
 
                             {results.facilities.length === 0 ? (
                                 <p>No matching facilities found.</p>
@@ -352,7 +357,11 @@ function FindHealthcare() {
                     )}
 
                     {!loading && !results && (
-                        <p>Choose a category or enter your search above to explore listings.</p>
+                        <div className="search-empty-state">
+                            <i className="fa-solid fa-compass" aria-hidden="true"></i>
+                            <h3>Start your healthcare search</h3>
+                            <p>Choose a category or enter a care type and location above to explore available listings.</p>
+                        </div>
                     )}
                 </div>
             </section>
