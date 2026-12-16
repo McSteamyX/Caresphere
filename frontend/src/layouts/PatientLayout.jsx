@@ -1,6 +1,16 @@
-import { NavLink, Link, Outlet } from 'react-router-dom';
+import { NavLink, Link, Outlet, useNavigate } from 'react-router-dom';
 
 function PatientLayout() {
+    const navigate = useNavigate();
+
+    const handleLogout = () => {
+        localStorage.removeItem('caresphere_token');
+        localStorage.removeItem('caresphere_user');
+        localStorage.removeItem('caresphere_welcome_type');
+
+        navigate('/login', { replace: true });
+    };
+
     return (
         <div className="patient-layout">
 
@@ -17,8 +27,10 @@ function PatientLayout() {
                 </div>
 
                 {/* SIDEBAR MENU */}
-                <nav className="patient-sidebar-menu" aria-label="Patient navigation">
-
+                <nav
+                    className="patient-sidebar-menu"
+                    aria-label="Patient navigation"
+                >
                     <span className="sidebar-label">MENU</span>
 
                     <NavLink
@@ -30,22 +42,42 @@ function PatientLayout() {
                         <span>Dashboard</span>
                     </NavLink>
 
-                    <NavLink to="/patient/appointments" className="patient-nav-link">
+                    <NavLink
+                        to="/patient/appointments"
+                        className="patient-nav-link"
+                    >
                         <i className="fa-solid fa-calendar-check"></i>
                         <span>Appointments</span>
                     </NavLink>
 
-                    <NavLink to="/patient/journal" className="patient-nav-link">
+                    <NavLink
+                        to="/patient/journal"
+                        className="patient-nav-link"
+                    >
                         <i className="fa-solid fa-book-medical"></i>
                         <span>Health Journal</span>
                     </NavLink>
 
-                    <NavLink to="/patient/maternal-care" className="patient-nav-link">
+                    <NavLink
+                        to="/patient/file"
+                        className="patient-nav-link"
+                    >
+                        <i className="fa-solid fa-folder-open"></i>
+                        <span>My Patient File</span>
+                    </NavLink>
+
+                    <NavLink
+                        to="/patient/maternal-care"
+                        className="patient-nav-link"
+                    >
                         <i className="fa-solid fa-baby"></i>
                         <span>Maternal & Child Care</span>
                     </NavLink>
 
-                    <NavLink to="/patient/find-healthcare" className="patient-nav-link">
+                    <NavLink
+                        to="/patient/find-healthcare"
+                        className="patient-nav-link"
+                    >
                         <i className="fa-solid fa-hospital"></i>
                         <span>Find Healthcare</span>
                     </NavLink>
@@ -54,12 +86,18 @@ function PatientLayout() {
                         ACCOUNT
                     </span>
 
-                    <NavLink to="/patient/profile" className="patient-nav-link">
+                    <NavLink
+                        to="/patient/profile"
+                        className="patient-nav-link"
+                    >
                         <i className="fa-solid fa-user"></i>
                         <span>My Profile</span>
                     </NavLink>
 
-                    <NavLink to="/patient/settings" className="patient-nav-link">
+                    <NavLink
+                        to="/patient/settings"
+                        className="patient-nav-link"
+                    >
                         <i className="fa-solid fa-gear"></i>
                         <span>Settings</span>
                     </NavLink>
@@ -68,10 +106,14 @@ function PatientLayout() {
 
                 {/* LOG OUT */}
                 <div className="patient-sidebar-bottom">
-                    <Link to="/login" className="patient-logout">
+                    <button
+                        type="button"
+                        className="patient-logout"
+                        onClick={handleLogout}
+                    >
                         <i className="fa-solid fa-right-from-bracket"></i>
                         <span>Log Out</span>
-                    </Link>
+                    </button>
                 </div>
 
             </aside>

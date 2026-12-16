@@ -1,16 +1,63 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AuthLayout from '../components/AuthLayout';
+import { apiRequest } from '../services/api';
 
 function Register() {
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+    const [error, setError] = useState('');
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const navigate = useNavigate();
 
-    const handleRegister = (event) => {
+    const handleRegister = async (event) => {
         event.preventDefault();
-        navigate('/patient/dashboard');
+        setError('');
+
+        const formData = new FormData(event.currentTarget);
+
+        const firstName = formData.get('first_name').trim();
+        const lastName = formData.get('last_name').trim();
+        const email = formData.get('email').trim();
+        const phone = formData.get('phone').trim();
+        const password = formData.get('password');
+        const confirmPassword = formData.get('confirm_password');
+
+        if (password !== confirmPassword) {
+            setError('Your passwords do not match.');
+            return;
+        }
+
+        setIsSubmitting(true);
+
+        try {
+            const data = await apiRequest('register/', {
+                method: 'POST',
+                body: JSON.stringify({
+                    username: email,
+                    email: email,
+                    password: password,
+                    first_name: firstName,
+                    last_name: lastName,
+                    phone_number: phone,
+                }),
+            });
+
+            localStorage.setItem('caresphere_token', data.token);
+            localStorage.setItem(
+                'caresphere_user',
+                JSON.stringify(data.user)
+            );
+            localStorage.setItem('caresphere_welcome_type', 'new');
+
+            navigate('/patient/dashboard');
+
+        } catch (err) {
+            setError(err.message || 'Registration failed. Please try again.');
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     return (
@@ -39,7 +86,9 @@ function Register() {
                 <>
                     <span className="eyebrow">PATIENT PORTAL</span>
                     <h1>Create your account</h1>
-                    <p>Join CareSphere and get started with your healthcare journey.</p>
+                    <p>
+                        Join CareSphere and get started with your healthcare journey.
+                    </p>
                 </>
             }
             authSwitch={
@@ -123,9 +172,15 @@ function Register() {
                         type="button"
                         className="password-toggle"
                         onClick={() => setShowPassword(!showPassword)}
-                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        aria-label={
+                            showPassword ? 'Hide password' : 'Show password'
+                        }
                     >
-                        <i className={`fa-regular ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`}></i>
+                        <i
+                            className={`fa-regular ${
+                                showPassword ? 'fa-eye-slash' : 'fa-eye'
+                            }`}
+                        ></i>
                     </button>
                 </div>
             </div>
@@ -147,9 +202,15 @@ function Register() {
                         type="button"
                         className="password-toggle"
                         onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                        aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+                        aria-label={
+                            showConfirmPassword ? 'Hide password' : 'Show password'
+                        }
                     >
-                        <i className={`fa-regular ${showConfirmPassword ? 'fa-eye-slash' : 'fa-eye'}`}></i>
+                        <i
+                            className={`fa-regular ${
+                                showConfirmPassword ? 'fa-eye-slash' : 'fa-eye'
+                            }`}
+                        ></i>
                     </button>
                 </div>
             </div>
@@ -162,9 +223,22 @@ function Register() {
                 </span>
             </label>
 
-            <button className="button auth-submit" type="submit">
-                Create Account
-                <i className="fa-solid fa-arrow-right"></i>
+            {error && (
+                <p className="error-message" role="alert">
+                    {error}
+                </p>
+            )}
+
+            <button
+                className="button auth-submit"
+                type="submit"
+                disabled={isSubmitting}
+            >
+                {isSubmitting ? 'Creating Account...' : 'Create Account'}
+
+                {!isSubmitting && (
+                    <i className="fa-solid fa-arrow-right"></i>
+                )}
             </button>
         </AuthLayout>
     );

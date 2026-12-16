@@ -27,7 +27,10 @@ urlpatterns = [
 
     # Healthcare Facilities
     path('facilities/', views.HealthcareFacilityListView.as_view()),
+    path('facilities/search/', views.HealthcareFacilitySearchView.as_view()),
 
     # Doctors
     path('doctors/', views.DoctorProfileListView.as_view()),
+
+
 ]

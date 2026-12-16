@@ -1,16 +1,52 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { apiRequest } from '../../services/api';
 
 function HealthJournal() {
     const [entries, setEntries] = useState([]);
+    const [showForm, setShowForm] = useState(false);
+    const [loading, setLoading] = useState(true);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [error, setError] = useState('');
 
     const [formData, setFormData] = useState({
         title: '',
         category: 'General wellbeing',
-        date: new Date().toISOString().split('T')[0],
+        date: new Date().toLocaleDateString('en-CA'),
         notes: '',
     });
 
-    const [showForm, setShowForm] = useState(false);
+    // Load saved journal entries
+    const fetchEntries = async () => {
+        try {
+            setError('');
+            const data = await apiRequest('journal/');
+
+            setEntries(data.map((item) => {
+                const parts = item.entry.split('\n\n');
+                const categoryLine = parts[0] || '';
+
+                return {
+                    id: item.id,
+                    title: item.title,
+                    date: item.entry_date,
+                    category: categoryLine.startsWith('Category: ')
+                        ? categoryLine.replace('Category: ', '')
+                        : 'General wellbeing',
+                    notes: categoryLine.startsWith('Category: ')
+                        ? parts.slice(1).join('\n\n')
+                        : item.entry,
+                };
+            }));
+        } catch (err) {
+            setError(err.message);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchEntries();
+    }, []);
 
     const handleChange = (event) => {
         setFormData({
@@ -19,24 +55,60 @@ function HealthJournal() {
         });
     };
 
-    const handleSubmit = (event) => {
+    // Save a new journal entry
+    const handleSubmit = async (event) => {
         event.preventDefault();
 
-        const newEntry = {
-            id: Date.now(),
-            ...formData,
-        };
+        setIsSubmitting(true);
+        setError('');
 
-        setEntries([newEntry, ...entries]);
+        try {
+            await apiRequest('journal/', {
+                method: 'POST',
+                body: JSON.stringify({
+                    title: formData.title,
+                    entry: `Category: ${formData.category}\n\n${formData.notes}`,
+                    entry_date: formData.date,
+                }),
+            });
 
-        setFormData({
-            title: '',
-            category: 'General wellbeing',
-            date: new Date().toISOString().split('T')[0],
-            notes: '',
-        });
+            setFormData({
+                title: '',
+                category: 'General wellbeing',
+                date: new Date().toLocaleDateString('en-CA'),
+                notes: '',
+            });
 
-        setShowForm(false);
+            setShowForm(false);
+            await fetchEntries();
+        } catch (err) {
+            setError(err.message);
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
+    // Delete a journal entry
+    const handleDelete = async (id) => {
+        const confirmed = window.confirm(
+            'Are you sure you want to delete this journal entry?'
+        );
+
+        if (!confirmed) return;
+
+        try {
+            setError('');
+
+            await apiRequest(`journal/${id}/`, {
+                method: 'DELETE',
+            });
+
+            setEntries((previousEntries) =>
+                previousEntries.filter((entry) => entry.id !== id)
+            );
+        } catch (err) {
+            setError(err.message);
+        }
     };
 
     return (
@@ -49,6 +121,7 @@ function HealthJournal() {
                 </div>
 
                 <button
+                    type="button"
                     className="button"
                     onClick={() => setShowForm(!showForm)}
                 >
@@ -56,6 +129,12 @@ function HealthJournal() {
                     Add Entry
                 </button>
             </div>
+
+            {error && (
+                <div className="error-message" role="alert">
+                    {error}
+                </div>
+            )}
 
             {showForm && (
                 <form className="journal-form" onSubmit={handleSubmit}>
@@ -121,12 +200,17 @@ function HealthJournal() {
                             type="button"
                             className="button button-outline"
                             onClick={() => setShowForm(false)}
+                            disabled={isSubmitting}
                         >
                             Cancel
                         </button>
 
-                        <button type="submit" className="button">
-                            Save Entry
+                        <button
+                            type="submit"
+                            className="button"
+                            disabled={isSubmitting}
+                        >
+                            {isSubmitting ? 'Saving...' : 'Save Entry'}
                         </button>
                     </div>
                 </form>
@@ -138,10 +222,13 @@ function HealthJournal() {
                         <h2>Your Entries</h2>
                         <p>Your personal health journal records.</p>
                     </div>
+
                     <span>{entries.length} entries</span>
                 </div>
 
-                {entries.length === 0 ? (
+                {loading ? (
+                    <p>Loading your journal entries...</p>
+                ) : entries.length === 0 ? (
                     <div className="empty-appointments">
                         <i className="fa-solid fa-book-medical"></i>
                         <h3>No journal entries yet</h3>
@@ -162,12 +249,23 @@ function HealthJournal() {
                                     <span className="journal-category">
                                         {entry.category}
                                     </span>
+
                                     <h3>{entry.title}</h3>
                                     <p>{entry.notes}</p>
+
                                     <span className="journal-entry-date">
                                         <i className="fa-regular fa-calendar"></i>
                                         {' '}{entry.date}
                                     </span>
+
+                                    <button
+                                        type="button"
+                                        className="button button-outline"
+                                        onClick={() => handleDelete(entry.id)}
+                                    >
+                                        <i className="fa-solid fa-trash"></i>
+                                        Delete
+                                    </button>
                                 </div>
                             </article>
                         ))}

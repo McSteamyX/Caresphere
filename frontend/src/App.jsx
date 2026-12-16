@@ -1,5 +1,11 @@
-import { BrowserRouter, Routes, Route, Outlet } from 'react-router-dom';
-import {Navigate} from 'react-router-dom';
+import {
+    BrowserRouter,
+    Routes,
+    Route,
+    Outlet,
+    Navigate,
+    useLocation
+} from 'react-router-dom';
 
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
@@ -21,6 +27,7 @@ import HealthJournal from './pages/patient/HealthJournal';
 import MaternalCare from './pages/patient/MaternalCare';
 import MyProfile from './pages/patient/MyProfile';
 import Settings from './pages/patient/Settings';
+import PatientFile from './pages/patient/PatientFile';
 
 import './App.css';
 
@@ -42,6 +49,24 @@ function PublicLayout() {
     );
 }
 
+// Protect patient pages
+function ProtectedRoute() {
+    const location = useLocation();
+    const token = localStorage.getItem('caresphere_token');
+
+    if (!token) {
+        return (
+            <Navigate
+                to="/login"
+                replace
+                state={{ from: location }}
+            />
+        );
+    }
+
+    return <Outlet />;
+}
+
 function App() {
     return (
         <BrowserRouter>
@@ -53,50 +78,79 @@ function App() {
                     <Route path="/about" element={<About />} />
                     <Route path="/services" element={<Services />} />
                     <Route path="/contact" element={<Contact />} />
-                    <Route path="/find-healthcare" element={<FindHealthcare />} />
-                    <Route path="/role-selection" element={<RoleSelection />} />
+                    <Route
+                        path="/find-healthcare"
+                        element={<FindHealthcare />}
+                    />
+                    <Route
+                        path="/role-selection"
+                        element={<RoleSelection />}
+                    />
                 </Route>
 
                 {/* AUTHENTICATION */}
                 <Route path="/login" element={<Login />} />
                 <Route path="/register" element={<Register />} />
 
-                {/* PATIENT DASHBOARD */}
-                <Route path="/patient" element={<PatientLayout />}>
-                    <Route index element={<Navigate to="dashboard" replace />} />
-                    <Route
-                        path="dashboard"
-                        element={<PatientDashboard />}
-                    />
-                    <Route
-                        path="appointments"
-                        element={<Appointments />}
-                    />
-                    <Route
-                        path="book-appointment"
-                        element={<BookAppointment />}
-                    />
-                    <Route
-                        path="journal"
-                        element={<HealthJournal />}
-                    />
-                    <Route
-                        path="maternal-care"
-                        element={<MaternalCare />}
-                    />
-                    <Route
-                        path="find-healthcare"
-                        element={<FindHealthcare />}
-                    />
-                    <Route
-                        path="profile"
-                        element={<MyProfile />} />
-                    <Route
-                        path="settings"
-                        element={<Settings />} />
+                {/* PROTECTED PATIENT PAGES */}
+                <Route element={<ProtectedRoute />}>
+                    <Route path="/patient" element={<PatientLayout />}>
+                        <Route
+                            index
+                            element={<Navigate to="dashboard" replace />}
+                        />
+
+                        <Route
+                            path="dashboard"
+                            element={<PatientDashboard />}
+                        />
+
+                        <Route
+                            path="appointments"
+                            element={<Appointments />}
+                        />
+
+                        <Route
+                            path="book-appointment"
+                            element={<BookAppointment />}
+                        />
+
+                        <Route
+                            path="journal"
+                            element={<HealthJournal />}
+                        />
+
+                        <Route
+                            path="maternal-care"
+                            element={<MaternalCare />}
+                        />
+
+                        <Route
+                            path="find-healthcare"
+                            element={<FindHealthcare />}
+                        />
+
+                        <Route
+                            path="profile"
+                            element={<MyProfile />}
+                        />
+
+                        <Route path="file"
+                               element={<PatientFile />} 
+                        />
+
+                        <Route
+                            path="settings"
+                            element={<Settings />}
+                        />
+                    </Route>
                 </Route>
 
-                <Route path="*" element={<h1>404 - Page Not Found</h1>} />
+                {/* 404 PAGE */}
+                <Route
+                    path="*"
+                    element={<h1>404 - Page Not Found</h1>}
+                />
 
             </Routes>
         </BrowserRouter>

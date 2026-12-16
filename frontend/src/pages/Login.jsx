@@ -1,14 +1,61 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AuthLayout from '../components/AuthLayout';
+import { apiRequest } from '../services/api';
 
 function Login() {
     const [showPassword, setShowPassword] = useState(false);
+    const [error, setError] = useState('');
+    const [isSubmitting, setIsSubmitting] = useState(false);
+
     const navigate = useNavigate();
 
-    const handleLogin = (event) => {
+    const handleLogin = async (event) => {
         event.preventDefault();
-        navigate('/patient/dashboard');
+        setError('');
+
+        const formData = new FormData(event.currentTarget);
+
+        const email = formData.get('email').trim();
+        const password = formData.get('password');
+
+        setIsSubmitting(true);
+
+        try {
+            const data = await apiRequest('login/', {
+                method: 'POST',
+                body: JSON.stringify({
+                    username: email,
+                    password: password,
+                }),
+            });
+
+            localStorage.setItem('caresphere_token', data.token);
+
+            const profile = await apiRequest('patients/');
+
+            localStorage.setItem(
+                'caresphere_user',
+                JSON.stringify({
+                    id: data.user_id,
+                    first_name: profile.first_name,
+                    last_name: profile.last_name,
+                    email: email,
+                })
+            );
+
+            localStorage.setItem(
+                'caresphere_welcome_type',
+                'returning'
+            );
+
+            navigate('/patient/dashboard');
+
+        } catch (err) {
+            setError(err.message || 'Unable to sign in. Please try again.');
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     return (
@@ -106,14 +153,21 @@ function Login() {
                 <span>Remember me</span>
             </label>
 
-            <p
-                className="form-message"
-                role="alert"
-                aria-live="polite"
-            ></p>
+            {error && (
+                <p className="form-message" role="alert" aria-live="polite">
+                    {error}
+                </p>
+            )}
 
-            <button className="button auth-submit" type="submit">
-                Sign In <i className="fa-solid fa-arrow-right"></i>
+            <button
+                className="button auth-submit"
+                type="submit"
+                disabled={isSubmitting}
+            >
+                {isSubmitting ? 'Signing In...' : 'Sign In'}
+                {!isSubmitting && (
+                    <i className="fa-solid fa-arrow-right"></i>
+                )}
             </button>
         </AuthLayout>
     );

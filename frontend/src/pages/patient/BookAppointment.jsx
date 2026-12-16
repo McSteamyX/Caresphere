@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { apiRequest } from '../../services/api';
 
 function BookAppointment() {
     const navigate = useNavigate();
@@ -13,6 +14,9 @@ function BookAppointment() {
         notes: '',
     });
 
+    const [error, setError] = useState('');
+    const [isSubmitting, setIsSubmitting] = useState(false);
+
     const handleChange = (event) => {
         setFormData({
             ...formData,
@@ -20,11 +24,48 @@ function BookAppointment() {
         });
     };
 
-    const handleSubmit = (event) => {
+    const handleSubmit = async (event) => {
         event.preventDefault();
+        setError('');
 
-        alert('Booking request submitted successfully!');
-        navigate('/patient/appointments');
+        setIsSubmitting(true);
+
+        try {
+            const bookingReason = [
+                `Appointment type: ${formData.appointmentType}`,
+                `Reason: ${formData.reason}`,
+                formData.facility
+                    ? `Preferred facility: ${formData.facility}`
+                    : '',
+                formData.notes
+                    ? `Additional notes: ${formData.notes}`
+                    : '',
+            ]
+                .filter(Boolean)
+                .join('\n');
+
+            await apiRequest('appointments/', {
+                method: 'POST',
+                body: JSON.stringify({
+                    appointment_date: formData.date,
+                    appointment_time: formData.time,
+                    reason: bookingReason,
+                    doctor: null,
+                    facility: null,
+                }),
+            });
+
+            navigate('/patient/appointments', {
+                state: { bookingSuccess: true },
+            });
+
+        } catch (err) {
+            setError(
+                err.message || 'Unable to submit your appointment request.'
+            );
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     return (
@@ -38,12 +79,16 @@ function BookAppointment() {
             </div>
 
             <form className="booking-form" onSubmit={handleSubmit}>
+
                 <div className="booking-form-section">
                     <h3>Appointment Details</h3>
                     <p>Tell us about the healthcare service you need.</p>
 
                     <div className="field-group">
-                        <label htmlFor="facility">Healthcare facility</label>
+                        <label htmlFor="facility">
+                            Healthcare facility
+                        </label>
+
                         <input
                             id="facility"
                             name="facility"
@@ -55,7 +100,10 @@ function BookAppointment() {
                     </div>
 
                     <div className="field-group">
-                        <label htmlFor="appointmentType">Appointment type</label>
+                        <label htmlFor="appointmentType">
+                            Appointment type
+                        </label>
+
                         <select
                             id="appointmentType"
                             name="appointmentType"
@@ -63,14 +111,30 @@ function BookAppointment() {
                             onChange={handleChange}
                             required
                         >
-                            <option value="">Select appointment type</option>
-                            <option value="General consultation">General consultation</option>
-                            <option value="Dental care">Dental care</option>
-                            <option value="Eye care">Eye care</option>
-                            <option value="Maternal care">Maternal care</option>
-                            <option value="Child healthcare">Child healthcare</option>
-                            <option value="Follow-up">Follow-up visit</option>
-                            <option value="Other">Other</option>
+                            <option value="">
+                                Select appointment type
+                            </option>
+                            <option value="General consultation">
+                                General consultation
+                            </option>
+                            <option value="Dental care">
+                                Dental care
+                            </option>
+                            <option value="Eye care">
+                                Eye care
+                            </option>
+                            <option value="Maternal care">
+                                Maternal care
+                            </option>
+                            <option value="Child healthcare">
+                                Child healthcare
+                            </option>
+                            <option value="Follow-up">
+                                Follow-up visit
+                            </option>
+                            <option value="Other">
+                                Other
+                            </option>
                         </select>
                     </div>
                 </div>
@@ -81,12 +145,15 @@ function BookAppointment() {
 
                     <div className="booking-form-row">
                         <div className="field-group">
-                            <label htmlFor="date">Preferred date</label>
+                            <label htmlFor="date">
+                                Preferred date
+                            </label>
+
                             <input
                                 type="date"
                                 id="date"
                                 name="date"
-                                min={new Date().toISOString().split('T')[0]}
+                                min={new Date().toLocaleDateString('en-CA')}
                                 value={formData.date}
                                 onChange={handleChange}
                                 required
@@ -94,7 +161,10 @@ function BookAppointment() {
                         </div>
 
                         <div className="field-group">
-                            <label htmlFor="time">Preferred time</label>
+                            <label htmlFor="time">
+                                Preferred time
+                            </label>
+
                             <input
                                 type="time"
                                 id="time"
@@ -109,10 +179,15 @@ function BookAppointment() {
 
                 <div className="booking-form-section">
                     <h3>Reason for Visit</h3>
-                    <p>Help the healthcare provider understand your needs.</p>
+                    <p>
+                        Help the healthcare provider understand your needs.
+                    </p>
 
                     <div className="field-group">
-                        <label htmlFor="reason">Reason for appointment</label>
+                        <label htmlFor="reason">
+                            Reason for appointment
+                        </label>
+
                         <input
                             id="reason"
                             name="reason"
@@ -124,7 +199,10 @@ function BookAppointment() {
                     </div>
 
                     <div className="field-group">
-                        <label htmlFor="notes">Additional notes (optional)</label>
+                        <label htmlFor="notes">
+                            Additional notes (optional)
+                        </label>
+
                         <textarea
                             id="notes"
                             name="notes"
@@ -136,20 +214,37 @@ function BookAppointment() {
                     </div>
                 </div>
 
+                {error && (
+                    <p className="error-message" role="alert">
+                        {error}
+                    </p>
+                )}
+
                 <div className="booking-form-actions">
                     <button
                         type="button"
                         className="button button-outline"
                         onClick={() => navigate('/patient/appointments')}
+                        disabled={isSubmitting}
                     >
                         Cancel
                     </button>
 
-                    <button type="submit" className="button">
-                        Submit Request
-                        <i className="fa-solid fa-arrow-right"></i>
+                    <button
+                        type="submit"
+                        className="button"
+                        disabled={isSubmitting}
+                    >
+                        {isSubmitting
+                            ? 'Submitting...'
+                            : 'Submit Request'}
+
+                        {!isSubmitting && (
+                            <i className="fa-solid fa-arrow-right"></i>
+                        )}
                     </button>
                 </div>
+
             </form>
         </div>
     );
